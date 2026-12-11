@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071426"><meta name="description" content="ATMOS 3D — immersive global weather forecasts, radar and atmospheric conditions.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png">
+<title>ATMOS 3D — Weather, reimagined</title>
+<link rel="preconnect" href="https://api.open-meteo.com"><link rel="preconnect" href="https://geocoding-api.open-meteo.com">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="ambient" id="ambient"><div class="aurora"></div><div class="stars"></div><div class="weather-particles" id="particles"></div></div>
+<header class="topbar">
+ <a class="brand" href="#" aria-label="ATMOS 3D home"><span class="brand-mark">A</span><span>ATMOS <b>3D</b></span></a>
+ <div class="top-actions"><button class="icon-btn" id="refreshBtn" aria-label="Refresh">↻</button><button class="icon-btn" id="locBtn" aria-label="Use my location">◎</button></div>
+</header>
+<main>
+<section class="hero panel">
+ <div class="hero-top"><div><p class="eyebrow" id="locationLabel">YOUR ATMOSPHERE</p><h1 id="cityName">Finding your sky…</h1><p class="muted" id="localDate">Live conditions · Local time</p></div><button class="search-trigger" id="searchOpen">⌕ <span>Search city</span></button></div>
+ <div class="hero-weather">
+  <div><div class="temperature"><span id="temperature">--</span><sup>°</sup></div><div class="condition" id="condition">Loading atmosphere</div><div class="feels">Feels like <b id="feels">--°</b></div></div>
+  <div class="weather-art" id="weatherArt"><div class="sun"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div><div class="rain"></div></div>
+ </div>
+ <div class="hero-bottom"><span>H <b id="high">--°</b></span><span>L <b id="low">--°</b></span><span>☀ Sunrise <b id="sunrise">--:--</b></span><span>☾ Sunset <b id="sunset">--:--</b></span></div>
+ <div class="data-credit">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></div>
+</section>
+
+<nav class="tabs" aria-label="Weather sections">
+ <button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="hourly">Hourly</button><button class="tab" data-tab="radar">Radar</button><button class="tab" data-tab="details">Details</button><button class="tab" data-tab="cities">World</button>
+</nav>
+
+<section class="view active" id="view-overview">
+ <div class="section-heading"><div><p class="eyebrow">THE NEXT 24 HOURS</p><h2>Hourly forecast</h2></div><button class="text-btn" data-go="hourly">View all ↗</button></div>
+ <div class="hourly-strip" id="hourlyStrip"><div class="skeleton"></div></div>
+ <div class="section-heading"><div><p class="eyebrow">PLAN AHEAD</p><h2>7-day outlook</h2></div></div>
+ <div class="daily-list" id="dailyList"><div class="skeleton"></div></div>
+ <div class="section-heading"><div><p class="eyebrow">AT A GLANCE</p><h2>Atmospheric details</h2></div><button class="text-btn" data-go="details">Explore ↗</button></div>
+ <div class="metrics-grid" id="overviewMetrics"></div>
+</section>
+
+<section class="view" id="view-hourly">
+ <div class="section-heading"><div><p class="eyebrow">HOUR BY HOUR</p><h2>Hourly forecast</h2></div><span class="live-pill">● LIVE DATA</span></div>
+ <div class="panel chart-panel"><div class="chart-head"><span>Temperature</span><strong id="chartRange">Next 24 hours</strong></div><div class="temp-chart" id="tempChart"></div></div>
+ <div class="section-heading"><div><p class="eyebrow">PRECIPITATION</p><h2>Rain timeline</h2></div></div>
+ <div class="panel rain-panel"><div class="rain-summary"><span class="rain-icon">◉</span><div><b id="rainChance">--%</b><small>Peak hourly rain chance</small></div></div><div class="rain-bars" id="rainBars"></div><p class="tiny muted">Near-term precipitation is shown using hourly forecast data. It is not a minute-by-minute radar prediction.</p></div>
+</section>
+
+<section class="view" id="view-radar">
+ <div class="section-heading"><div><p class="eyebrow">PLANET EARTH</p><h2>Weather map</h2></div><span class="live-pill">INTERACTIVE</span></div>
+ <div class="map-wrap panel"><div id="weatherMap"></div><div class="map-overlay"><span class="map-tag">GLOBAL VIEW</span><button id="mapLocate">◎ My location</button></div></div>
+ <div class="layer-row" id="layerRow"><button class="layer active" data-layer="standard">Map</button><button class="layer" data-layer="rain">Rain</button><button class="layer" data-layer="clouds">Clouds</button><button class="layer" data-layer="temp">Temperature</button></div>
+ <p class="tiny muted" id="mapStatus">Tap the map to inspect a location. Map tiles require an internet connection.</p>
+ <div class="panel radar-note"><b>Radar & forecast layers</b><p>Explore the world map and select a location to load its live forecast. This starter version uses forecast-backed map exploration; a dedicated live radar feed can be added when a suitable provider and its current terms are confirmed.</p></div>
+</section>
+
+<section class="view" id="view-details">
+ <div class="section-heading"><div><p class="eyebrow">BEYOND THE TEMPERATURE</p><h2>Weather intelligence</h2></div></div>
+ <div class="metrics-grid details-grid" id="detailMetrics"></div>
+ <div class="panel sun-panel"><div><p class="eyebrow">DAYLIGHT</p><h3>Sunrise & sunset</h3><p class="muted">Your local solar cycle</p></div><div class="sun-track"><span>🌅 <b id="sunrise2">--:--</b></span><div class="sun-line"><i></i></div><span>🌇 <b id="sunset2">--:--</b></span></div></div>
+</section>
+
+<section class="view" id="view-cities">
+ <div class="section-heading"><div><p class="eyebrow">WEATHER WITHOUT BORDERS</p><h2>World cities</h2></div><button class="text-btn" id="addCity">＋ Add</button></div>
+ <div class="city-search panel"><input id="cityInput" placeholder="Search any city in the world…" autocomplete="off"><button id="citySearchBtn">Search</button></div>
+ <div id="searchResults" class="search-results"></div>
+ <div class="city-list" id="cityList"></div>
+</section>
+</main>
+
+<nav class="bottom-nav"><button class="bottom-item active" data-tab="overview"><span>⌂</span>Home</button><button class="bottom-item" data-tab="radar"><span>◉</span>Map</button><button class="bottom-item" data-tab="hourly"><span>◷</span>Forecast</button><button class="bottom-item" data-tab="cities"><span>◎</span>Cities</button><button class="bottom-item" id="settingsBtn"><span>⚙</span>Settings</button></nav>
+
+<div class="modal hidden" id="searchModal"><div class="modal-card"><div class="modal-head"><h3>Find a place</h3><button class="icon-btn" id="closeSearch">✕</button></div><div class="city-search"><input id="globalSearch" placeholder="City, country…" autocomplete="off"><button id="globalSearchBtn">Search</button></div><div id="globalResults" class="search-results"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="app.js"></script>
+</body></html>

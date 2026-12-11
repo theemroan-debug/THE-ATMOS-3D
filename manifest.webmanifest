@@ -1,0 +1,25 @@
+{
+  "name": "ATMOS 3D \u2014 Weather, reimagined",
+  "short_name": "ATMOS 3D",
+  "description": "Immersive global weather forecasts and atmospheric conditions.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061120",
+  "theme_color": "#071426",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
